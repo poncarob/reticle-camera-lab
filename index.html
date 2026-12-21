@@ -13,9 +13,9 @@ main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relativ
 video{width:100%;height:100%;object-fit:cover;display:block}
 .optic-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity .2s}
 .optic-overlay.visible{opacity:1}
-.optic-housing{position:absolute;inset:7% 8%;border:clamp(12px,4vw,30px) solid #171b20;border-radius:clamp(34px,8vw,76px);box-shadow:0 0 0 3px #080a0d, inset 0 5px 12px #000, inset 0 -9px 16px #050607, 0 12px 24px #0009;background:transparent}
+.optic-housing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,620px);aspect-ratio:1.32/1;height:auto;border:clamp(12px,4vw,30px) solid #171b20;border-radius:clamp(34px,8vw,76px);box-shadow:0 0 0 3px #080a0d, inset 0 5px 12px #000, inset 0 -9px 16px #050607, 0 12px 24px #0009;background:transparent}
 .optic-housing:before{content:"";position:absolute;inset:-9px;border:2px solid #56606b;border-radius:inherit;opacity:.45}
-.optic-glass{position:absolute;inset:calc(7% + clamp(12px,4vw,30px)) calc(8% + clamp(12px,4vw,30px));border-radius:clamp(20px,5vw,48px);background:linear-gradient(145deg,#7ca7b5 0%,transparent 17%,transparent 72%,#648da0 100%);opacity:.12;box-shadow:inset 0 0 18px #a5d5e455}
+.optic-glass{position:absolute;inset:clamp(12px,4vw,30px);border-radius:clamp(20px,5vw,48px);background:linear-gradient(145deg,#7ca7b5 0%,transparent 17%,transparent 72%,#648da0 100%);opacity:.12;box-shadow:inset 0 0 18px #a5d5e455}
 .optic-glass.reflections{background:linear-gradient(128deg,transparent 0 32%,#a9d8ef22 39%,transparent 47%),linear-gradient(315deg,transparent 0 67%,#7cb7d52b 75%,transparent 82%),linear-gradient(145deg,#7ca7b5 0%,transparent 17%,transparent 72%,#648da0 100%);opacity:.34}
 .reticle{z-index:2;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
 .reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 5px var(--accent),0 0 10px var(--accent),0 0 18px var(--accent)}
@@ -43,7 +43,7 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <div class="calib"><div><label for="eyeDistance">Eye-to-screen distance (inches)</label><input id="eyeDistance" type="number" min="8" max="60" step="0.5" value="30"></div></div>
 <p class="small" id="calstatus">Screen not calibrated. The current reticle preview is enlarged until you calibrate.</p>
 <div class="row"><button id="clear">Clear screen calibration</button></div></section>
-<div class="row" style="margin:12px 0 8px"><button class="primary" id="expandView">Expand camera view</button></div><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><button class="exit-view" id="exitView">Close expanded view</button><div class="optic-overlay" id="opticOverlay"><div class="optic-housing" id="opticHousing"></div><div class="optic-glass reflections" id="opticGlass"></div></div><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
+<div class="row" style="margin:12px 0 8px"><button class="primary" id="expandView">Expand camera view</button></div><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><button class="exit-view" id="exitView">Close expanded view</button><div class="optic-overlay" id="opticOverlay"><div class="optic-housing" id="opticHousing"><div class="optic-glass reflections" id="opticGlass"></div></div></div><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
 <div class="status" id="status">Camera is off. Start the camera and allow access.</div><div class="controls">
 
 
