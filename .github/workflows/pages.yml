@@ -1,4 +1,4 @@
-name: Deploy static site to GitHub Pages\n# Re-trigger deployment after Pages was enabled in repository settings
+name: Deploy static site to GitHub Pages
 on:
   push:
     branches: ["main"]
