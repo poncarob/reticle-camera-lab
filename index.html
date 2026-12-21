@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Reticle Camera Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--line:#2b3a52;--muted:#aab7c9;--accent:#ff493f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px 16px 10px;text-align:center}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relative;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;display:block}.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
+.reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 2px #fff8}
+.reticle .ring{position:absolute;inset:0;border:2px solid var(--accent);border-radius:50%;display:none}
+.reticle.circle .ring{display:block}.reticle.circle .dot{width:var(--dot-size,6px);height:var(--dot-size,6px)}
+.status{padding:9px 2px;color:var(--muted);font-size:12px;min-height:34px}.controls{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:15px;margin:0 0 10px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,input{font:inherit}button{border:1px solid #40516c;background:#202d43;color:#fff;border-radius:10px;padding:11px 8px;font-weight:650}
+button.active{background:#63302e;border-color:#ff7168}button.primary{background:#245b83;border-color:#3b83b5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row button{flex:1}
+label{display:block;color:#d9e1ed;font-size:13px;margin:10px 0 5px}input[type=number]{width:100%;background:#0c1423;border:1px solid #40516c;color:#fff;border-radius:9px;padding:10px}
+input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:var(--muted);line-height:1.45}.value{float:right;color:#fff;font-variant-numeric:tabular-nums}
+.calib{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{background:#302719;border:1px solid #73572a;color:#f6dfb2;padding:11px;border-radius:10px;font-size:12px;line-height:1.45}
+.footer{font-size:11px;color:#91a0b4;line-height:1.5;padding:10px 3px}
+@media(max-width:420px){.choices{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>Reticle Camera Lab</h1><p>Live visual comparison · camera overlay · manual calibration</p></header>
+<main><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
+<div class="status" id="status">Camera is off. Start the camera and allow access.</div><div class="controls">
+<section class="panel"><h2>Reticle</h2><div class="choices" id="choices">
+<button data-kind="dot" data-moa="2" class="active">2 MOA</button><button data-kind="dot" data-moa="3">3 MOA</button><button data-kind="dot" data-moa="6">6 MOA</button><button data-kind="circle" data-moa="2">32 / 2</button><button data-kind="circle" data-moa="3">32 / 3</button></div>
+<div class="row" style="margin-top:10px"><button class="primary" id="start">Start camera</button><button id="flip">Switch camera</button></div></section>
+<section class="panel"><h2>Calibrate scale</h2><p class="small">Tap “Set reference,” then tap the left and right edges of a known-width object. Enter its real width and distance. Keep the object and reticle at approximately the same distance.</p>
+<div class="row"><button id="calibrate">Set reference points</button><button id="clear">Clear calibration</button></div><div class="calib">
+<div><label for="width">Reference width (inches)</label><input id="width" type="number" min="0.1" step="0.1" value="9.0"></div>
+<div><label for="distance">Object distance (yards)</label><input id="distance" type="number" min="0.5" step="0.5" value="10"></div></div>
+<p class="small" id="calstatus">Not calibrated. The overlay is in illustrative screen-size mode.</p></section>
+<section class="panel"><h2>Display</h2><label for="brightness">Reticle brightness <span class="value" id="brightval">85%</span></label><input id="brightness" type="range" min="15" max="100" value="85">
+<label for="scale">Manual size adjustment <span class="value" id="scaleval">100%</span></label><input id="scale" type="range" min="50" max="200" value="100">
+<label>Optic-window guide</label><div class="row"><button id="windowToggle">Show / hide window guide</button></div></section>
+<div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. Calibration estimates pixels per inch from the camera image; perspective, digital zoom, and object depth affect accuracy. This is a visual aid, not an actual optic or calibrated sight.</div></div>
+<div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page.</div></main>
+<script>
+const video=document.getElementById('video'),reticle=document.getElementById('reticle'),statusEl=document.getElementById('status');let stream=null,facing='environment',kind='dot',moa=2,calMode=false,points=[],pxPerInch=null,guide=false;const $=id=>document.getElementById(id);
+async function startCamera(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});video.srcObject=stream;statusEl.textContent='Camera on. Select a reticle or calibrate against a known-width object.'}catch(e){statusEl.textContent='Camera unavailable: open this page in Safari over HTTPS and allow camera access. '+e.message}}
+$('start').onclick=startCamera;$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCamera()};
+function select(k,m){kind=k;moa=Number(m);document.querySelectorAll('#choices button').forEach(b=>b.classList.toggle('active',b.dataset.kind===k&&Number(b.dataset.moa)===moa));render()}
+document.querySelectorAll('#choices button').forEach(b=>b.onclick=()=>select(b.dataset.kind,b.dataset.moa));
+function render(){const adj=Number($('scale').value)/100,bright=Number($('brightness').value)/100;let px=pxPerInch?moa*1.047/100*Number($('distance').value)*pxPerInch:8;let ring=pxPerInch?32*1.047/100*Number($('distance').value)*pxPerInch:Math.min(110,px*10.67);px=Math.max(2,Math.min(180,px*adj));ring=Math.max(12,Math.min(260,ring*adj));reticle.classList.toggle('circle',kind==='circle');reticle.style.setProperty('--dot-size',px+'px');reticle.style.setProperty('--reticle-size',ring+'px');reticle.querySelector('.ring').style.opacity=bright;reticle.querySelector('.dot').style.opacity=bright}
+$('brightness').oninput=()=>{$('brightval').textContent=$('brightness').value+'%';render()};$('scale').oninput=()=>{$('scaleval').textContent=$('scale').value+'%';render()};$('distance').onchange=render;
+$('calibrate').onclick=()=>{calMode=true;points=[];statusEl.textContent='Tap the left edge, then the right edge of your reference object.'};
+video.addEventListener('click',e=>{if(!calMode)return;const r=video.getBoundingClientRect(),x=e.clientX-r.left;points.push(x);if(points.length===1){statusEl.textContent='Now tap the right edge of the reference object.';return}const measured=Math.abs(points[1]-points[0]),real=Number($('width').value);if(measured>0&&real>0){pxPerInch=measured/real;$('calstatus').textContent='Calibrated: about '+pxPerInch.toFixed(1)+' pixels per inch at the reference object distance.'}calMode=false;render();statusEl.textContent='Calibration set. Keep the object and comparison plane at similar distance.'});
+$('clear').onclick=()=>{pxPerInch=null;$('calstatus').textContent='Not calibrated. The overlay is in illustrative screen-size mode.';render()};$('windowToggle').onclick=()=>{guide=!guide;$('viewer').style.boxShadow=guide?'inset 0 0 0 5px #9aa8ba':'none'};render();
+</script></body></html>
