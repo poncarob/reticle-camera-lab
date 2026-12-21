@@ -50,8 +50,7 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <section class="panel"><h2>Display</h2><label for="brightness">Reticle brightness <span class="value" id="brightval">100%</span></label><input id="brightness" type="range" min="15" max="200" value="100">
 <label for="customMoa">Custom dot size (MOA)</label><input id="customMoa" type="number" min="0.5" max="20" step="0.1" value="2"><p class="small">Enter an exact MOA value. The app calculates the displayed diameter from your screen calibration and viewing distance.</p>
 <label>Optic-view simulation</label><div class="row"><button id="windowToggle" class="primary">Show / hide optic housing</button></div>
-<div class="row" style="margin-top:8px"><button id="tintToggle">Lens tint: on</button><button id="reflectionToggle">Reflections: on</button></div>
-<p class="small">The simulation adds a perspective housing and subtle lens effects over the live camera view. These visual effects do not change reticle calibration.</p></section>
+<p class="small">The simulation adds an enclosed optic housing and subtle lens effects over the live camera view. These visual effects do not change reticle calibration.</p></section>
 <div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. The screen calibration and eye distance determine the reticle’s apparent angular size. This is a visual aid, not an actual optic or calibrated sight.</div></div>
 <div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page.</div></main>
 <script>
@@ -67,7 +66,5 @@ $('eyeDistance').onchange=render;
 $('brightness').oninput=()=>{$('brightval').textContent=$('brightness').value+'%';render()};$('customMoa').onchange=()=>{const v=Number($('customMoa').value);if(!Number.isFinite(v)||v<0.5||v>20){$('customMoa').value=moa;return}moa=v;kind='dot';document.querySelectorAll('#choices button').forEach(b=>b.classList.toggle('active',b.dataset.kind==='dot'&&Math.abs(Number(b.dataset.moa)-moa)<0.001));render()};
 $('clear').onclick=()=>{screenPxPerInch=null;$('calstatus').textContent='Screen not calibrated. The current reticle preview is enlarged until you calibrate.';render()};
 $('windowToggle').onclick=()=>{guide=!guide;$('opticOverlay').classList.toggle('visible',guide);$('windowToggle').classList.toggle('active',guide);$('windowToggle').textContent=guide?'Hide optic housing':'Show optic housing'};
-let tint=true,reflections=true;
-function updateLens(){ $('opticGlass').style.opacity=tint?(reflections?'.34':'.12'):'0';$('opticGlass').classList.toggle('reflections',reflections);$('tintToggle').textContent='Lens tint: '+(tint?'on':'off');$('reflectionToggle').textContent='Reflections: '+(reflections?'on':'off');}
-$('tintToggle').onclick=()=>{tint=!tint;updateLens()};$('reflectionToggle').onclick=()=>{reflections=!reflections;updateLens()};updateLens();function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
+function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
 </script></body></html>
