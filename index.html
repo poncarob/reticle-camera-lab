@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#111827">
 <title>Reticle Camera Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--line:#2b3a52;--muted:#aab7c9;--accent:#ff493f}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--line:#2b3a52;--muted:#aab7c9;--accent:#ff1744}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:18px 16px 10px;text-align:center}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
 main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relative;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.viewer.expanded{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:10000;background:#000}.viewer.expanded video{object-fit:cover}.viewer.expanded .exit-view{display:block}.exit-view{display:none;position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:#172235eF;border:1px solid #8291a8;padding:12px 16px}
 video{width:100%;height:100%;object-fit:cover;display:block}.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
-.reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 2px #fff8}
+.reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 5px #ff1744,0 0 10px #ff1744,0 0 16px #ff174488}
 .reticle .ring{position:absolute;inset:0;border:2px solid var(--accent);border-radius:50%;display:none}
 .reticle.circle .ring{display:block}.reticle.circle .dot{width:var(--dot-size,6px);height:var(--dot-size,6px)}
 .status{padding:9px 2px;color:var(--muted);font-size:12px;min-height:34px}.controls{display:grid;gap:12px}
@@ -41,7 +41,7 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <div class="status" id="status">Camera is off. Start the camera and allow access.</div><div class="controls">
 
 
-<section class="panel"><h2>Display</h2><label for="brightness">Reticle brightness <span class="value" id="brightval">85%</span></label><input id="brightness" type="range" min="15" max="100" value="85">
+<section class="panel"><h2>Display</h2><label for="brightness">Reticle brightness <span class="value" id="brightval">100%</span></label><input id="brightness" type="range" min="15" max="100" value="100">
 <label for="scale">Manual size adjustment <span class="value" id="scaleval">100%</span></label><input id="scale" type="range" min="50" max="300" value="100">
 <label>Optic-window guide</label><div class="row"><button id="windowToggle">Show / hide window guide</button></div></section>
 <div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. The screen calibration and eye distance determine the reticle’s apparent angular size. This is a visual aid, not an actual optic or calibrated sight.</div></div>
