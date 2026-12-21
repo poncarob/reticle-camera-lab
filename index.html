@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="A mobile-friendly visual tool for comparing reticle sizes and optic-style overlays.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Reticle Camera Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--line:#2b3a52;--muted:#aab7c9;--accent:#FF0000}
@@ -52,9 +56,15 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <div class="calib"><div><label for="eyeDistance">Eye-to-screen distance (inches)</label><input id="eyeDistance" type="number" min="8" max="60" step="0.5" value="30"></div></div>
 <p class="small" id="calstatus">Screen not calibrated. The current reticle preview is enlarged until you calibrate.</p>
 <div class="row"><button id="clear">Clear screen calibration</button></div></section>
+<section class="panel"><h2>Quick start</h2>
+<p class="small">1. Tap <b>Start camera</b> and allow camera access. 2. Choose a reticle preset or enter a custom dot size. 3. Adjust brightness and, if desired, show the optic housing. 4. For a physical-size estimate, calibrate the one-inch line with a ruler, then enter your normal eye-to-screen distance.</p>
+<p class="small">On iPhone, open this page in Safari. If prompted, choose Allow for camera access. Use the Switch camera button to change between the front and rear cameras.</p>
+<h2 style="margin-top:14px">About this tool</h2>
+<p class="small">Reticle Camera Lab is a browser-based visual comparison aid. It is not a firearm sight, aiming device, or certified measurement instrument. Results depend on the screen, browser scaling, calibration, and viewing distance. Camera video stays in your browser and is not uploaded by this page.</p>
+<p class="small">Version 1.0 · Built for visual comparison and experimentation.</p></section>
 <div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. The screen calibration and eye distance determine the reticle’s apparent angular size. This is a visual aid, not an actual optic or calibrated sight.</div>
 </div>
-<div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page.</div>
+<div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page. · Version 1.0</div>
 </main>
 <script>
 const video=document.getElementById('video'),reticle=document.getElementById('reticle'),statusEl=document.getElementById('status'),viewer=document.getElementById('viewer');let stream=null,facing='environment',kind='dot',moa=2,screenPxPerInch=null,guide=false;const $=id=>document.getElementById(id);
@@ -70,4 +80,5 @@ $('brightness').oninput=()=>{$('brightval').textContent=$('brightness').value+'%
 $('clear').onclick=()=>{screenPxPerInch=null;$('calstatus').textContent='Screen not calibrated. The current reticle preview is enlarged until you calibrate.';render()};
 $('windowToggle').onclick=()=>{guide=!guide;$('opticOverlay').classList.toggle('visible',guide);$('windowToggle').classList.toggle('active',guide);$('windowToggle').textContent=guide?'Hide optic housing':'Show optic housing'};
 function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>
