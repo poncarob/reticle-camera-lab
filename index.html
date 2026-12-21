@@ -10,7 +10,14 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:18px 16px 10px;text-align:center}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
 main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relative;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.viewer.expanded{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:10000;background:#000}.viewer.expanded video{object-fit:cover}.viewer.expanded .exit-view{display:block}.exit-view{display:none;position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:#172235eF;border:1px solid #8291a8;padding:12px 16px}
-video{width:100%;height:100%;object-fit:cover;display:block}.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.optic-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity .2s}
+.optic-overlay.visible{opacity:1}
+.optic-housing{position:absolute;inset:7% 8%;border:clamp(12px,4vw,30px) solid #171b20;border-radius:clamp(34px,8vw,76px);box-shadow:0 0 0 3px #080a0d, inset 0 5px 12px #000, inset 0 -9px 16px #050607, 0 12px 24px #0009;background:transparent}
+.optic-housing:before{content:"";position:absolute;inset:-9px;border:2px solid #56606b;border-radius:inherit;opacity:.45}
+.optic-glass{position:absolute;inset:calc(7% + clamp(12px,4vw,30px)) calc(8% + clamp(12px,4vw,30px));border-radius:clamp(20px,5vw,48px);background:linear-gradient(145deg,#7ca7b5 0%,transparent 17%,transparent 72%,#648da0 100%);opacity:.12;box-shadow:inset 0 0 18px #a5d5e455}
+.optic-glass.reflections{background:linear-gradient(128deg,transparent 0 32%,#a9d8ef22 39%,transparent 47%),linear-gradient(315deg,transparent 0 67%,#7cb7d52b 75%,transparent 82%),linear-gradient(145deg,#7ca7b5 0%,transparent 17%,transparent 72%,#648da0 100%);opacity:.34}
+.reticle{z-index:2;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
 .reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 5px var(--accent),0 0 10px var(--accent),0 0 18px var(--accent)}
 .reticle .ring{position:absolute;inset:0;border:2px solid var(--accent);border-radius:50%;display:none}
 .reticle.circle .ring{display:block}.reticle.circle .dot{width:var(--dot-size,6px);height:var(--dot-size,6px)}
@@ -36,13 +43,15 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <div class="calib"><div><label for="eyeDistance">Eye-to-screen distance (inches)</label><input id="eyeDistance" type="number" min="8" max="60" step="0.5" value="30"></div></div>
 <p class="small" id="calstatus">Screen not calibrated. The current reticle preview is enlarged until you calibrate.</p>
 <div class="row"><button id="clear">Clear screen calibration</button></div></section>
-<div class="row" style="margin:12px 0 8px"><button class="primary" id="expandView">Expand camera view</button></div><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><button class="exit-view" id="exitView">Close expanded view</button><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
+<div class="row" style="margin:12px 0 8px"><button class="primary" id="expandView">Expand camera view</button></div><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><button class="exit-view" id="exitView">Close expanded view</button><div class="optic-overlay" id="opticOverlay"><div class="optic-housing" id="opticHousing"></div><div class="optic-glass reflections" id="opticGlass"></div></div><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
 <div class="status" id="status">Camera is off. Start the camera and allow access.</div><div class="controls">
 
 
 <section class="panel"><h2>Display</h2><label for="brightness">Reticle brightness <span class="value" id="brightval">100%</span></label><input id="brightness" type="range" min="15" max="200" value="100">
 <label for="customMoa">Custom dot size (MOA)</label><input id="customMoa" type="number" min="0.5" max="20" step="0.1" value="2"><p class="small">Enter an exact MOA value. The app calculates the displayed diameter from your screen calibration and viewing distance.</p>
-<label>Optic-window guide</label><div class="row"><button id="windowToggle">Show / hide window guide</button></div></section>
+<label>Optic-view simulation</label><div class="row"><button id="windowToggle" class="primary">Show / hide optic housing</button></div>
+<div class="row" style="margin-top:8px"><button id="tintToggle">Lens tint: on</button><button id="reflectionToggle">Reflections: on</button></div>
+<p class="small">The simulation adds a perspective housing and subtle lens effects over the live camera view. These visual effects do not change reticle calibration.</p></section>
 <div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. The screen calibration and eye distance determine the reticle’s apparent angular size. This is a visual aid, not an actual optic or calibrated sight.</div></div>
 <div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page.</div></main>
 <script>
@@ -57,5 +66,8 @@ $('calLineSize').onchange=()=>{screenPxPerInch=Number($('calLineSize').value);$(
 $('eyeDistance').onchange=render;
 $('brightness').oninput=()=>{$('brightval').textContent=$('brightness').value+'%';render()};$('customMoa').onchange=()=>{const v=Number($('customMoa').value);if(!Number.isFinite(v)||v<0.5||v>20){$('customMoa').value=moa;return}moa=v;kind='dot';document.querySelectorAll('#choices button').forEach(b=>b.classList.toggle('active',b.dataset.kind==='dot'&&Math.abs(Number(b.dataset.moa)-moa)<0.001));render()};
 $('clear').onclick=()=>{screenPxPerInch=null;$('calstatus').textContent='Screen not calibrated. The current reticle preview is enlarged until you calibrate.';render()};
-$('windowToggle').onclick=()=>{guide=!guide;$('viewer').style.boxShadow=guide?'inset 0 0 0 5px #9aa8ba':'none'};function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
+$('windowToggle').onclick=()=>{guide=!guide;$('opticOverlay').classList.toggle('visible',guide);$('windowToggle').classList.toggle('active',guide);$('windowToggle').textContent=guide?'Hide optic housing':'Show optic housing'};
+let tint=true,reflections=true;
+function updateLens(){ $('opticGlass').style.opacity=tint?(reflections?'.34':'.12'):'0';$('opticGlass').classList.toggle('reflections',reflections);$('tintToggle').textContent='Lens tint: '+(tint?'on':'off');$('reflectionToggle').textContent='Reflections: '+(reflections?'on':'off');}
+$('tintToggle').onclick=()=>{tint=!tint;updateLens()};$('reflectionToggle').onclick=()=>{reflections=!reflections;updateLens()};updateLens();function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
 </script></body></html>
