@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--line:#2b3a52;--muted:#aab7c9;--accent:#ff493f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:18px 16px 10px;text-align:center}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relative;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+main{max-width:760px;margin:auto;padding:10px 12px 28px}.viewer{position:relative;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.viewer.expanded{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:10000;background:#000}.viewer.expanded video{object-fit:contain}.viewer.expanded .exit-view{display:block}.exit-view{display:none;position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:12px;background:#172235eF;border:1px solid #8291a8;padding:12px 16px}
 video{width:100%;height:100%;object-fit:cover;display:block}.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:var(--reticle-size,40px);height:var(--reticle-size,40px)}
 .reticle .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dot-size,6px);height:var(--dot-size,6px);background:var(--accent);border-radius:50%;box-shadow:0 0 2px #fff8}
 .reticle .ring{position:absolute;inset:0;border:2px solid var(--accent);border-radius:50%;display:none}
@@ -37,7 +37,7 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <p class="small" id="calstatus">Screen not calibrated. The current reticle preview is enlarged until you calibrate.</p>
 <p class="small" id="coverage">At 100 yards, a 2 MOA dot covers about 2.09 inches.</p>
 <div class="row"><button id="clear">Clear screen calibration</button></div></section>
-<div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
+<div class="row" style="margin:12px 0 8px"><button class="primary" id="expandView">Expand camera view</button></div><div class="viewer" id="viewer"><video id="video" autoplay playsinline muted></video><button class="exit-view" id="exitView">Close expanded view</button><div class="reticle" id="reticle"><div class="ring"></div><div class="dot"></div></div></div>
 <div class="status" id="status">Camera is off. Start the camera and allow access.</div><div class="controls">
 
 
@@ -47,7 +47,7 @@ input[type=range]{width:100%;accent-color:#ff7168}.small{font-size:12px;color:va
 <div class="notice"><b>Important:</b> MOA is angular: 1 MOA is about 1.047 inches at 100 yards. The screen calibration and eye distance determine the reticle’s apparent angular size. This is a visual aid, not an actual optic or calibrated sight.</div></div>
 <div class="footer">Camera access normally requires Safari over HTTPS and camera permission. The camera feed is processed locally in the browser and is not uploaded by this page.</div></main>
 <script>
-const video=document.getElementById('video'),reticle=document.getElementById('reticle'),statusEl=document.getElementById('status');let stream=null,facing='environment',kind='dot',moa=2,screenPxPerInch=null,guide=false;const $=id=>document.getElementById(id);
+const video=document.getElementById('video'),reticle=document.getElementById('reticle'),statusEl=document.getElementById('status'),viewer=document.getElementById('viewer');let stream=null,facing='environment',kind='dot',moa=2,screenPxPerInch=null,guide=false;const $=id=>document.getElementById(id);
 async function startCamera(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});video.srcObject=stream;statusEl.textContent='Camera on. Select a reticle or calibrate against a known-width object.'}catch(e){statusEl.textContent='Camera unavailable: open this page in Safari over HTTPS and allow camera access. '+e.message}}
 $('start').onclick=startCamera;$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCamera()};
 function select(k,m){kind=k;moa=Number(m);document.querySelectorAll('#choices button').forEach(b=>b.classList.toggle('active',b.dataset.kind===k&&Number(b.dataset.moa)===moa));render()}
@@ -58,5 +58,5 @@ $('calLineSize').onchange=()=>{screenPxPerInch=Number($('calLineSize').value);$(
 $('eyeDistance').onchange=render;$('targetDistance').onchange=render;
 $('brightness').oninput=()=>{$('brightval').textContent=$('brightness').value+'%';render()};$('scale').oninput=()=>{$('scaleval').textContent=$('scale').value+'%';render()};
 $('clear').onclick=()=>{screenPxPerInch=null;$('calstatus').textContent='Screen not calibrated. The current reticle preview is enlarged until you calibrate.';render()};
-$('windowToggle').onclick=()=>{guide=!guide;$('viewer').style.boxShadow=guide?'inset 0 0 0 5px #9aa8ba':'none'};render();
+$('windowToggle').onclick=()=>{guide=!guide;$('viewer').style.boxShadow=guide?'inset 0 0 0 5px #9aa8ba':'none'};function setExpanded(on){viewer.classList.toggle('expanded',on);$('expandView').textContent=on?'Camera view expanded':'Expand camera view';document.body.style.overflow=on?'hidden':''} $('expandView').onclick=()=>setExpanded(true);$('exitView').onclick=()=>setExpanded(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});render();
 </script></body></html>
